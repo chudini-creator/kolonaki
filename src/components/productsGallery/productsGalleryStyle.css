@@ -103,20 +103,6 @@
   transform: translate(-50%, -50%) scale(1.05);
 }
 
-.cardHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 5;
-  width: 100%;
-}
-
-.cardHeaderLeft {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
 .cardNumber {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.95rem;

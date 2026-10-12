@@ -274,29 +274,6 @@ function Hero({
             </span>
           </div>
         )}
-
-        {showIndicators && totalSlides > 1 && (
-          <div
-            className="heroIndicators"
-            role="tablist"
-            aria-label="Wybór slajdu"
-          >
-            {slideList.map((_, index) => (
-              <button
-                key={index}
-                type="button"
-                role="tab"
-                aria-selected={index === currentIndex}
-                aria-label={`Przejdź do slajdu ${index + 1}`}
-                className={`heroDot ${index === currentIndex ? "active" : ""}`}
-                onClick={() => goToSlide(index)}
-              >
-                <span className="heroDotFill" />
-              </button>
-            ))}
-          </div>
-        )}
-
         {totalSlides > 1 && (
           <button
             type="button"

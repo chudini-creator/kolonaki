@@ -6,7 +6,6 @@ import "./productsGalleryStyle.css";
 const PRODUCTS_GRID_DATA = [
   {
     id: "september-harvest",
-    num: "01",
     name: "September Harvest",
     category: "Limited Edition",
     tagline: "Limitowany wrześniowy zbiór odmiany Manaki.",
@@ -16,7 +15,6 @@ const PRODUCTS_GRID_DATA = [
   },
   {
     id: "manaki-early-harvest",
-    num: "02",
     name: "Manaki Early Harvest",
     category: "Premium Edition",
     tagline: "Odmiana Manaki w wersji wczesnego zbioru.",
@@ -26,7 +24,6 @@ const PRODUCTS_GRID_DATA = [
   },
   {
     id: "koroneiko-early-harvest",
-    num: "03",
     name: "Koroneiko Early Harvest",
     category: "Premium Edition",
     tagline: "Klasyczna grecka odmiana w intensywnej odsłonie wczesnego zbioru.",
@@ -36,7 +33,6 @@ const PRODUCTS_GRID_DATA = [
   },
   {
     id: "manaki-basic",
-    num: "04",
     name: "Manaki",
     category: "Basic Edition",
     tagline: "Aksamitna i łagodna, z subtelnymi nutami dojrzałych owoców.",
@@ -85,13 +81,6 @@ function ProductGridCard({ product }) {
     >
 
       <article className="galleryCard">
-
-        <div className="cardHeader">
-          <div className="cardHeaderLeft">
-            <span className="cardNumber">{product.num}</span>
-          </div>
-        </div>
-
         <div className="cardVisualStage">
           <div className="visualAmbientGlow" />
           
