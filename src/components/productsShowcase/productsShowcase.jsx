@@ -11,6 +11,7 @@ const LOCAL_PRODUCTS_META = [
     slug: "september-harvest",
     name: "September Harvest",
     edition: "Edycja Prezentowa",
+    volume: "500 ml",
     variety: "Odmiana Manaki • Wrześniowy Zbiór",
     badge: "Wczesny Zbiór",
     tagline: "Limitowany wrześniowy zbiór odmiany Manaki.",
@@ -30,6 +31,7 @@ const LOCAL_PRODUCTS_META = [
     slug: "manaki-early-harvest",
     name: "Manaki Early Harvest",
     edition: "Butelka 500 ml",
+    volume: "500 ml",
     variety: "Odmiana Manaki",
     badge: "Limitowana Edycja",
     tagline: "Odmiana Manaki w wersji wczesnego zbioru.",
@@ -48,6 +50,7 @@ const LOCAL_PRODUCTS_META = [
     slug: "koroneiko-early-harvest",
     name: "Koroneiko Early Harvest",
     edition: "Butelka 500 ml",
+    volume: "500 ml",
     variety: "Odmiana Koroneiki",
     badge: "Bestseller",
     tagline: "Klasyczna grecka odmiana w intensywnej odsłonie wczesnego zbioru.",
@@ -66,6 +69,7 @@ const LOCAL_PRODUCTS_META = [
     slug: "manaki",
     name: "Manaki",
     edition: "Butelka 750 ml",
+    volume: "750 ml",
     variety: "Odmiana Manaki",
     badge: "Aksamitna • Łagodna",
     tagline: "Aksamitna i łagodna, z subtelnymi nutami dojrzałych owoców.",
@@ -84,6 +88,7 @@ const LOCAL_PRODUCTS_META = [
     slug: "manaki-5l",
     name: "Manaki – 5 Litrów",
     edition: "Puszka 5000 ml",
+    volume: "5000 ml",
     variety: "Odmiana Manaki",
     badge: "Ekonomiczny Wybór",
     tagline: "Najbardziej ekonomiczny format do codziennego gotowania.",
@@ -345,6 +350,12 @@ function ProductsShowcase() {
           <p className="productDescription">{product.description}</p>
 
           <div className="productSpecsGrid">
+            {product.volume && (
+              <div className="specItem">
+                <span className="specLabel">Pojemność:</span>
+                <span className="specValue">{product.volume}</span>
+              </div>
+            )}
             {product.acidity && (
               <div className="specItem">
                 <span className="specLabel">Kwasowość:</span>

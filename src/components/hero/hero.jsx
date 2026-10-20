@@ -45,9 +45,6 @@ function Hero({
   autoPlay = true,
   pauseOnHover = true,
   showControls = true,
-  showIndicators = true,
-  showProgressBar = true,
-  showCounter = true
 }) {
 
   const slideList = React.useMemo(() => {
@@ -94,7 +91,6 @@ function Hero({
   }, [slides, bgImage, title, subtitle]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(autoPlay);
   const [isHovered, setIsHovered] = useState(false);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
@@ -102,9 +98,6 @@ function Hero({
 
   const totalSlides = slideList.length;
 
-  const goToSlide = useCallback((index) => {
-    setCurrentIndex((index + totalSlides) % totalSlides);
-  }, [totalSlides]);
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % totalSlides);
@@ -261,31 +254,6 @@ function Hero({
           </button>
         </>
       )}
-
-      <div className="heroBottomBar">
-        {showCounter && totalSlides > 1 && (
-          <div className="heroCounter" aria-live="polite">
-            <span className="heroCurrentNumber">
-              {String(currentIndex + 1).padStart(2, "0")}
-            </span>
-            <span className="heroCounterDivider">/</span>
-            <span className="heroTotalNumber">
-              {String(totalSlides).padStart(2, "0")}
-            </span>
-          </div>
-        )}
-        {totalSlides > 1 && (
-          <button
-            type="button"
-            className="heroPlayPauseBtn"
-            onClick={() => setIsPlaying(!isPlaying)}
-            aria-label={isPlaying ? "Wstrzymaj pokaz slajdów" : "Wznów pokaz slajdów"}
-            title={isPlaying ? "Wstrzymaj" : "Odtwórz"}
-          >
-            {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-          </button>
-        )}
-      </div>
     </section>
   );
 }

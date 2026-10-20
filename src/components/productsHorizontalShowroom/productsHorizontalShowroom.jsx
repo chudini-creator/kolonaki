@@ -5,6 +5,7 @@ const PRODUCTS_DATA = [
   {
     id: "september-harvest",
     name: "September Harvest",
+    volume: "500 ml",
     variety: "Odmiana Manaki • Wrześniowy Zbiór",
     tagline: "Limitowany wrześniowy zbiór odmiany Manaki",
     description:
@@ -18,6 +19,7 @@ const PRODUCTS_DATA = [
   {
     id: "manaki-early-harvest",
     name: "Manaki Early Harvest",
+    volume: "500 ml",
     variety: "Odmiana Manaki",
     tagline: "Odmiana Manaki w wersji wczesnego zbioru",
     description:
@@ -31,6 +33,7 @@ const PRODUCTS_DATA = [
   {
     id: "koroneiko-early-harvest",
     name: "Koroneiko Early Harvest",
+    volume: "500 ml",
     variety: "Odmiana Koroneiki",
     tagline: "Klasyczna grecka odmiana w intensywnej odsłonie wczesnego zbioru",
     description:
@@ -44,6 +47,7 @@ const PRODUCTS_DATA = [
   {
     id: "manaki",
     name: "Manaki",
+    volume: "750 ml",
     variety: "Odmiana Manaki",
     tagline: "Aksamitna i łagodna, z subtelnymi nutami dojrzałych owoców",
     description:
@@ -163,6 +167,8 @@ function ProductsEditorial() {
                     </p>
                   </div>
                   <div className="psMeta psAnimate" style={{ "--d": "0.6s" }}>
+                    <span>Pojemność {product.volume}</span>
+                    <span className="psMetaSep" aria-hidden="true">·</span>
                     <span>{product.origin}</span>
                     <span className="psMetaSep" aria-hidden="true">·</span>
                     <span>{product.harvest}</span>
