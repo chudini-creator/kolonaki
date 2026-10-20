@@ -108,7 +108,7 @@ function Hero({
   }, [totalSlides]);
 
   useEffect(() => {
-    if (!isPlaying || (pauseOnHover && isHovered) || totalSlides <= 1) {
+    if (autoPlay && !(pauseOnHover && isHovered) || totalSlides <= 1) {
       return;
     }
 
@@ -117,7 +117,7 @@ function Hero({
     }, interval);
 
     return () => clearInterval(timer);
-  }, [isPlaying, isHovered, pauseOnHover, totalSlides, interval, nextSlide, currentIndex]);
+  }, [isHovered, totalSlides, nextSlide, currentIndex]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
