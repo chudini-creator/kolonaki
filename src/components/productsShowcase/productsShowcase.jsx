@@ -1,132 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { ShoppingBag, Check, Plus, Minus, X, Bell, CalendarClock } from "lucide-react";
 import { useCart } from "../../context/CartContext";
+import {
+  WP_GRAPHQL_URL,
+  LOCAL_PRODUCTS_META,
+  SHOP_SECTIONS,
+  mergeStorefrontProduct
+} from "../../data/productsCatalog";
 import "./productsShowcaseStyle.css";
-
-const WP_GRAPHQL_URL = "https://admin.kolonaki.pl/graphql";
-
-const LOCAL_PRODUCTS_META = [
-  {
-    id: "september-harvest",
-    slug: "september-harvest",
-    name: "September Harvest",
-    edition: "Edycja Prezentowa",
-    volume: "500 ml",
-    variety: "Odmiana Manaki • Wrześniowy Zbiór",
-    badge: "Wczesny Zbiór",
-    tagline: "Limitowany wrześniowy zbiór odmiany Manaki.",
-    description: "Wyjątkowa oliwa extra virgin o intensywnej owocowości, niskiej goryczy i średniej pikantności. Jej złożony profil łączy aromaty świeżo skoszonej trawy, pomidora i migdałów z nutami banana, czerwonego jabłka i owoców tropikalnych. Tłoczona na zimno z oliwek zbieranych już we wrześniu, zaledwie kilka godzin po zbiorze. Naturalnie zawiera polifenole oraz inne związki bioaktywne i cenne składniki odżywcze.",
-    defaultImage: "/img/Produkty/Koroneiko.webp",
-    acidity: "< 0.20%",
-    harvest: "Wrzesień",
-    origin: "Dolina Arkadii, Grecja",
-    tastingNotes: ["Świeżo skoszona trawa", "Pomidor", "Migdały", "Banan", "Czerwone jabłko", "Owoce tropikalne"],
-    intensity: 65,
-    fruitiness: 90,
-    bitterness: 30,
-    pairings: "Do picia na surowo w celach zdrowotnych, do wyrazistych sałat i świeżego pieczywa."
-  },
-  {
-    id: "manaki-early-harvest",
-    slug: "manaki-early-harvest",
-    name: "Manaki Early Harvest",
-    edition: "Butelka 500 ml",
-    volume: "500 ml",
-    variety: "Odmiana Manaki",
-    badge: "Limitowana Edycja",
-    tagline: "Odmiana Manaki w wersji wczesnego zbioru.",
-    description: "Elegancka oliwa extra virgin o umiarkowanej owocowości, niskiej goryczy i delikatnej pikantności. Jej subtelny profil aromatyczny łączy nuty zielonego migdała, dojrzałego banana i rumianku. Tłoczona na zimno z wcześnie zbieranych oliwek, zaledwie kilka godzin po zbiorze. Naturalnie zawiera polifenole oraz inne związki bioaktywne i cenne składniki odżywcze.",
-    defaultImage: "/img/Produkty/Manaki-2.webp",
-    harvest: "Wrzesień - Październik",
-    origin: "Dolina Arkadii, Grecja",
-    tastingNotes: ["Zielony migdał", "Dojrzały banan", "Rumianek"],
-    intensity: 50,
-    fruitiness: 70,
-    bitterness: 30,
-    pairings: "Białe ryby, carpaccio z przegrzebków, sałatki."
-  },
-  {
-    id: "koroneiko-early-harvest",
-    slug: "koroneiko-early-harvest",
-    name: "Koroneiko Early Harvest",
-    edition: "Butelka 500 ml",
-    volume: "500 ml",
-    variety: "Odmiana Koroneiki",
-    badge: "Bestseller",
-    tagline: "Klasyczna grecka odmiana w intensywnej odsłonie wczesnego zbioru.",
-    description: "Wyrazista oliwa extra virgin o zielonym charakterze, zdecydowanej goryczy i przyjemnie pikantnym finiszu. W jej aromacie dominują świeżo skoszona trawa, karczoch, skórka pomidora i zielonego orzecha. Tłoczona na zimno z wcześnie zbieranych oliwek, zaledwie kilka godzin po zbiorze. Naturalnie zawiera polifenole oraz inne związki bioaktywne i cenne składniki odżywcze.",
-    defaultImage: "/img/Produkty/Koroneiko-2.webp",
-    harvest: "Październik - Listopad",
-    origin: "Dolina Arkadii, Grecja",
-    tastingNotes: ["Świeżo skoszona trawa", "Karczoch", "Skórka pomidora", "Zielony orzech"],
-    intensity: 85,
-    fruitiness: 75,
-    bitterness: 85,
-    pairings: "Dojrzałe pomidory, pieczywo na zakwasie, grillowane mięsa."
-  },
-  {
-    id: "manaki",
-    slug: "manaki",
-    name: "Manaki",
-    edition: "Butelka 750 ml",
-    volume: "750 ml",
-    variety: "Odmiana Manaki",
-    badge: "Aksamitna • Łagodna",
-    tagline: "Aksamitna i łagodna, z subtelnymi nutami dojrzałych owoców.",
-    description: "Delikatna oliwa extra virgin z odmiany Manaki, powstająca z regularnego, całorocznego zbioru, bez selekcji charakterystycznej dla limitowanych edycji Early Harvest. Jej łagodny profil z subtelnymi nutami owoców tropikalnych i czerwonego jabłka sprawia, że jest doskonałą propozycją na początek przygody z wysokiej jakości oliwą oraz dla osób preferujących mniej intensywne smaki. To podstawowa linia Iatridis Estate stworzona do codziennego wykorzystania w kuchni śródziemnomorskiej. Naturalnie zawiera polifenole oraz inne związki bioaktywne i cenne składniki odżywcze.",
-    defaultImage: "/img/Produkty/Manaki.webp",
-    harvest: "Całoroczny",
-    origin: "Dolina Arkadii, Grecja",
-    tastingNotes: ["Owoce tropikalne", "Czerwone jabłko"],
-    intensity: 40,
-    fruitiness: 75,
-    bitterness: 20,
-    pairings: "Świeże sery feta, ryby, delikatne zupy krem."
-  },
-  {
-    id: "manaki-5l",
-    slug: "manaki-5l",
-    name: "Manaki – 5 Litrów",
-    edition: "Puszka 5000 ml",
-    volume: "5000 ml",
-    variety: "Odmiana Manaki",
-    badge: "Ekonomiczny Wybór",
-    tagline: "Najbardziej ekonomiczny format do codziennego gotowania.",
-    description: "Łagodna i uniwersalna oliwa extra virgin z odmiany Manaki w dużym, 5-litrowym opakowaniu chroniącym oliwę przed dostępem światła. Jej delikatny profil sprawia, że doskonale sprawdza się w codziennej kuchni — zarówno na zimno, jak i podczas przygotowywania potraw. Idealny wybór dla rodzin, restauracji i szefów kuchni, którzy potrzebują większej ilości dobrej greckiej oliwy do regularnego wykorzystania. Naturalnie zawiera polifenole oraz inne związki bioaktywne i cenne składniki odżywcze.",
-    defaultImage: "/img/Produkty/Manaki-5l.png",
-    harvest: "Całoroczny",
-    origin: "Dolina Arkadii, Grecja",
-    tastingNotes: ["Owoce tropikalne", "Czerwone jabłko", "Świeże zioła"],
-    intensity: 40,
-    fruitiness: 75,
-    bitterness: 20,
-    pairings: "Do sałatek, pieczenia, marynat i codziennego gotowania."
-  }
-];
-
-const SHOP_SECTIONS = [
-  {
-    id: "limited",
-    title: "Limited Edition",
-    description: "Jest taki moment we wrześniu, na który czeka się cały rok. Każdego sezonu przychodzi w innym dniu — decydują pogoda, opady i dojrzałość owoców. To trochę jak ruletka: trzeba uchwycić idealny moment, gdy oliwki są jeszcze intensywnie zielone. Z nich powstaje September Harvest — limitowana oliwa o wyjątkowym charakterze, będąca zapisem konkretnego sezonu.",
-    slugs: ["september-harvest"],
-    layout: "single"
-  },
-  {
-    id: "premium",
-    title: "Premium Edition",
-    description: "Wczesny zbiór. Wyselekcjonowane partie. Wyjątkowy charakter. Oliwy Manaki i Koroneiko powstające z wcześnie zbieranych owoców w sercu Arkadii. Każda z nich oferuje własną harmonię owocowości, goryczy i pikantności — od subtelnego Manaki po intensywne Koroneiko.",
-    slugs: ["manaki-early-harvest", "koroneiko-early-harvest"],
-    layout: "grid"
-  },
-  {
-    id: "basic",
-    title: "Basic Edition",
-    description: "Łagodna. Aksamitna. Na każdy dzień. Grecka oliwa extra virgin z odmiany Manaki o delikatnym, harmonijnym profilu, stworzona do codziennego wykorzystania w kuchni. Dostępna w klasycznej butelce oraz ekonomicznym formacie 5 L — idealnym dla rodzin i gastronomii.",
-    slugs: ["manaki", "manaki-5l"],
-    layout: "grid"
-  }
-];
 
 function ProductsShowcase() {
   const { addToCart } = useCart();
@@ -155,6 +36,10 @@ function ProductsShowcase() {
                       stockQuantity
                       stockStatus
                       manageStock
+                      metaData {
+                        key
+                        value
+                      }
                     }
                     image {
                       sourceUrl
@@ -169,31 +54,9 @@ function ProductsShowcase() {
         const json = await res.json();
         const wpProducts = json.data?.products?.nodes || [];
 
-        const mergedProducts = LOCAL_PRODUCTS_META.map(localMeta => {
-          const wpMatch = wpProducts.find(wp => wp.slug === localMeta.slug);
-          if (wpMatch) {
-            const rawPrice = Number(
-              wpMatch.price
-                .replace(/&nbsp;/g, "")
-                .replace(/&#160;/g, "")
-                .replace(/[^0-9,-]+/g, "")
-                .replace(",", ".")
-            );
-
-            return {
-              ...localMeta,
-              wpId: wpMatch.id,
-              wpDatabaseId: wpMatch.databaseId,
-              name: localMeta.name || wpMatch.name,
-              price: rawPrice,
-              priceFormatted: rawPrice.toFixed(2).replace(".", ",") + " zł",
-              image: localMeta.defaultImage || wpMatch.image?.sourceUrl,
-              stockQuantity: wpMatch.stockQuantity,
-              stockStatus: wpMatch.stockStatus,
-              manageStock: wpMatch.manageStock
-            };
-          }
-          return { ...localMeta, price: 0, priceFormatted: "Brak ceny" };
+        const mergedProducts = LOCAL_PRODUCTS_META.map((localMeta) => {
+          const wpMatch = wpProducts.find((wp) => wp.slug === localMeta.slug);
+          return mergeStorefrontProduct(localMeta, wpMatch);
         });
 
         setProducts(mergedProducts);
@@ -376,44 +239,36 @@ function ProductsShowcase() {
             </div>
           </div>
 
-          <div className="tasteProfileContainer">
-            <div className="tasteProfileHeader">
-              <span className="tasteProfileTitle">Profil sensoryczny:</span>
-            </div>
-            <div className="tasteBarRow">
-              <span className="tasteBarLabel">Owocowość</span>
-              <div className="tasteBarTrack">
-                <div className="tasteBarFill" style={{ width: `${product.fruitiness}%` }} />
+          {product.sensoryProfile?.length > 0 && (
+            <div className="tasteProfileContainer">
+              <div className="tasteProfileHeader">
+                <span className="tasteProfileTitle">Profil sensoryczny:</span>
               </div>
-              <span className="tasteBarPercent">{product.fruitiness}%</span>
-            </div>
-            <div className="tasteBarRow">
-              <span className="tasteBarLabel">Intensywność</span>
-              <div className="tasteBarTrack">
-                <div className="tasteBarFill" style={{ width: `${product.intensity}%` }} />
-              </div>
-              <span className="tasteBarPercent">{product.intensity}%</span>
-            </div>
-            <div className="tasteBarRow">
-              <span className="tasteBarLabel">Pikantność</span>
-              <div className="tasteBarTrack">
-                <div className="tasteBarFill" style={{ width: `${product.bitterness}%` }} />
-              </div>
-              <span className="tasteBarPercent">{product.bitterness}%</span>
-            </div>
-          </div>
-
-          <div className="tastingNotesWrapper">
-            <span className="notesHeading">Nuty aromatyczne:</span>
-            <div className="notesTags">
-              {product.tastingNotes.map((note, idx) => (
-                <span key={idx} className="noteTag">
-                  <Check size={12} className="noteCheck" />
-                  {note}
-                </span>
+              {product.sensoryProfile.map((metric, idx) => (
+                <div key={`${metric.label}-${idx}`} className="tasteBarRow">
+                  <span className="tasteBarLabel">{metric.label}</span>
+                  <div className="tasteBarTrack">
+                    <div className="tasteBarFill" style={{ width: `${metric.value}%` }} />
+                  </div>
+                  <span className="tasteBarPercent">{metric.value}%</span>
+                </div>
               ))}
             </div>
-          </div>
+          )}
+
+          {product.tastingNotes?.length > 0 && (
+            <div className="tastingNotesWrapper">
+              <span className="notesHeading">Nuty aromatyczne:</span>
+              <div className="notesTags">
+                {product.tastingNotes.map((note, idx) => (
+                  <span key={idx} className="noteTag">
+                    <Check size={12} className="noteCheck" />
+                    {note}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="productPurchaseBlock">
             <div className="priceWrapper">

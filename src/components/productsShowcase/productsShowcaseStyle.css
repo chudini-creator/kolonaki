@@ -251,10 +251,14 @@
 }
 
 .tasteBarLabel {
-  width: 85px;
+  width: 96px;
+  flex-shrink: 0;
   font-size: 0.8rem;
   font-weight: 600;
   color: rgba(var(--accent-color), 0.8);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tasteBarTrack {
@@ -273,7 +277,8 @@
 }
 
 .tasteBarPercent {
-  width: 32px;
+  width: 36px;
+  flex-shrink: 0;
   text-align: right;
   font-size: 0.75rem;
   font-weight: 700;
