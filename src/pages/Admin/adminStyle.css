@@ -576,6 +576,42 @@
   white-space: nowrap;
 }
 
+.btnEditFullProduct {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(var(--secondary-color), 0.1);
+  border: 1px solid rgba(var(--secondary-color), 0.35);
+  padding: 6px 11px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgb(var(--secondary-color));
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btnEditFullProduct:hover {
+  background: rgb(var(--secondary-color));
+  border-color: rgb(var(--secondary-color));
+  color: var(--text-white);
+}
+
+.adminSuccessToast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: rgba(var(--color-success), 0.1);
+  border: 1px solid rgba(var(--color-success), 0.28);
+  color: rgb(var(--color-success));
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
 .btnEditPrice,
 .btnEditStock {
   display: inline-flex;

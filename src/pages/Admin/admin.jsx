@@ -3,12 +3,14 @@ import { Helmet } from "react-helmet-async";
 import {
   Package, ShoppingCart, TrendingUp, AlertCircle, CheckCircle2,
   Clock, Edit2, Plus, LogOut, KeyRound, RefreshCw, Search,
-  ExternalLink, Eye, ChevronRight, X, Boxes
+  ExternalLink, Eye, ChevronRight, X, Boxes, SlidersHorizontal
 } from "lucide-react";
 import {
   fetchWooOrders, updateWooOrderStatus,
-  fetchWooProducts, updateWooProductPrice, updateWooProductStock, createWooProduct
+  fetchWooProducts, updateWooProductPrice, updateWooProductStock,
+  updateWooProduct, createWooProduct
 } from "../../services/wooAdminService";
+import ProductEditDrawer from "../../components/admin/ProductEditDrawer";
 import "./adminStyle.css";
 
 const STATUS_LABELS = {
@@ -40,6 +42,9 @@ function Admin() {
 
   const [editingStockId, setEditingStockId] = useState(null);
   const [tempStock, setTempStock] = useState("");
+
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [saveToast, setSaveToast] = useState(null);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newProduct, setNewProduct] = useState({
@@ -142,6 +147,16 @@ function Admin() {
     } catch {
       alert("Nie udało się zaktualizować stanu magazynowego.");
     }
+  };
+
+  const handleSaveProductDetails = async (product, formData) => {
+    const updated = await updateWooProduct(product.id, formData, product.meta_data, keys);
+    setProducts((prev) =>
+      prev.map((p) => (p.id === product.id ? { ...p, ...updated } : p))
+    );
+    setEditingProduct(null);
+    setSaveToast(`Zapisano zmiany dla produktu „${updated.name || formData.name}”.`);
+    setTimeout(() => setSaveToast(null), 4000);
   };
 
   const handleCreateProductSubmit = async (e) => {
@@ -421,6 +436,12 @@ function Admin() {
 
         {activeTab === "products" && (
           <div className="bentoCard tabContentCard">
+            {saveToast && (
+              <div className="adminSuccessToast" role="status">
+                <CheckCircle2 size={16} />
+                <span>{saveToast}</span>
+              </div>
+            )}
             <div className="tableControls">
               <h3>Zarządzanie Cennikiem (brutto) & Asortymentem</h3>
               <button onClick={() => setIsAddModalOpen(true)} className="btnAddProduct">
@@ -550,6 +571,18 @@ function Admin() {
                               <div className="actionButtonGroup">
                                 <button
                                   onClick={() => {
+                                    setEditingPriceId(null);
+                                    setEditingStockId(null);
+                                    setEditingProduct(product);
+                                  }}
+                                  className="btnEditFullProduct"
+                                  title="Edytuj produkt i profil sensoryczny"
+                                >
+                                  <SlidersHorizontal size={13} />
+                                  <span>Edytuj</span>
+                                </button>
+                                <button
+                                  onClick={() => {
                                     setEditingPriceId(product.id);
                                     setTempPrice(product.price || product.regular_price || "");
                                     setEditingStockId(null);
@@ -589,6 +622,14 @@ function Admin() {
           </div>
         )}
       </div>
+
+      {editingProduct && (
+        <ProductEditDrawer
+          product={editingProduct}
+          onClose={() => setEditingProduct(null)}
+          onSave={handleSaveProductDetails}
+        />
+      )}
 
       {isAddModalOpen && (
         <div className="adminModalOverlay" onClick={() => setIsAddModalOpen(false)}>
