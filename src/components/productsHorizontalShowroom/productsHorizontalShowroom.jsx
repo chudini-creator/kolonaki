@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { WP_GRAPHQL_URL, parseKolonakiMeta } from "../../data/productsCatalog";
 import "./productsHorizontalShowroomStyle.css";
 
 const PRODUCTS_DATA = [
@@ -61,8 +62,75 @@ const PRODUCTS_DATA = [
 ];
 
 function ProductsEditorial() {
+  const [products, setProducts] = useState(PRODUCTS_DATA);
   const sectionsRef = useRef([]);
   const imgSidesRef = useRef([]);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    async function syncProductsMeta() {
+      try {
+        const res = await fetch(WP_GRAPHQL_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `
+              {
+                products {
+                  nodes {
+                    slug
+                    name
+                    ... on SimpleProduct {
+                      metaData {
+                        key
+                        value
+                      }
+                    }
+                  }
+                }
+              }
+            `
+          })
+        });
+        const json = await res.json();
+        const wpNodes = json.data?.products?.nodes || [];
+        if (isCancelled || wpNodes.length === 0) return;
+
+        setProducts(
+          PRODUCTS_DATA.map((item) => {
+            const wpMatch = wpNodes.find((wp) => wp.slug === item.id);
+            if (!wpMatch) return item;
+            const customMeta = parseKolonakiMeta(wpMatch.metaData);
+            if (!customMeta) return item;
+
+            return {
+              ...item,
+              name: customMeta.name || item.name,
+              volume: customMeta.volume || item.volume,
+              variety: customMeta.variety || item.variety,
+              tagline: customMeta.tagline || item.tagline,
+              description: customMeta.description || item.description,
+              acidity: customMeta.acidity || item.acidity,
+              harvest: customMeta.harvest || item.harvest,
+              origin: customMeta.origin || item.origin,
+              tastingNotes:
+                customMeta.tastingNotes && customMeta.tastingNotes.length > 0
+                  ? customMeta.tastingNotes
+                  : item.tastingNotes
+            };
+          })
+        );
+      } catch {
+        return;
+      }
+    }
+
+    syncProductsMeta();
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -120,7 +188,7 @@ function ProductsEditorial() {
 
   return (
     <div className="psWrapper">
-      {PRODUCTS_DATA.map((product, i) => {
+      {products.map((product, i) => {
         const isEven = i % 2 === 0;
         return (
           <section
