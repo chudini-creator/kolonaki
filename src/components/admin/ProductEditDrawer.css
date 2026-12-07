@@ -1,0 +1,646 @@
+.productDrawerOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(var(--accent-color), 0.52);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 9999;
+  display: flex;
+  justify-content: flex-end;
+  animation: drawerFadeIn 0.2s ease-out;
+}
+
+@keyframes drawerFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.productDrawerPanel {
+  width: 100%;
+  max-width: 720px;
+  height: 100vh;
+  background: rgb(var(--main-color));
+  color: rgb(var(--accent-color));
+  display: flex;
+  flex-direction: column;
+  box-shadow: -20px 0 60px rgba(var(--accent-color), 0.22);
+  border-left: 1px solid rgba(var(--accent-color), 0.08);
+  animation: drawerSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes drawerSlideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 28px;
+  background: var(--text-white);
+  border-bottom: 1px solid rgba(var(--accent-color), 0.08);
+  flex-shrink: 0;
+}
+
+.drawerHeaderMeta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.drawerProductThumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: contain;
+  background: rgb(var(--main-color));
+  border: 1px solid rgba(var(--accent-color), 0.08);
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.drawerKicker {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgb(var(--secondary-color));
+}
+
+.drawerTitle {
+  margin: 2px 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: rgb(var(--accent-color));
+  line-height: 1.2;
+}
+
+.drawerSlug {
+  display: block;
+  font-size: 0.75rem;
+  color: rgba(var(--accent-color), 0.5);
+  margin-top: 2px;
+}
+
+.drawerCloseBtn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--accent-color), 0.12);
+  background: transparent;
+  color: rgba(var(--accent-color), 0.65);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.drawerCloseBtn:hover:not(:disabled) {
+  border-color: rgb(var(--secondary-color));
+  color: rgb(var(--secondary-color));
+  background: rgba(var(--secondary-color), 0.06);
+}
+
+.drawerBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.drawerSection {
+  background: var(--text-white);
+  border: 1px solid rgba(var(--accent-color), 0.08);
+  border-radius: 16px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.drawerSectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(var(--accent-color), 0.07);
+}
+
+.drawerSectionHead h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: rgb(var(--accent-color));
+}
+
+.drawerSectionTitleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(var(--secondary-color));
+}
+
+.drawerGridTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.drawerField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drawerFieldFull {
+  grid-column: 1 / -1;
+}
+
+.drawerField label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(var(--accent-color), 0.78);
+}
+
+.drawerField input,
+.drawerField textarea {
+  padding: 10px 12px;
+  border-radius: var(--button-border-radius);
+  border: 1px solid rgba(var(--accent-color), 0.16);
+  background: rgb(var(--main-color));
+  color: rgb(var(--accent-color));
+  font-size: 0.9rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  resize: vertical;
+}
+
+.drawerField input:focus,
+.drawerField textarea:focus {
+  border-color: rgb(var(--secondary-color));
+  box-shadow: 0 0 0 3px rgba(var(--secondary-color), 0.12);
+}
+
+.notesEditorBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notesChipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.noteChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 999px;
+  background: rgba(var(--secondary-color), 0.1);
+  border: 1px solid rgba(var(--secondary-color), 0.25);
+  color: rgb(var(--accent-color));
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.noteChipRemove {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(var(--accent-color), 0.12);
+  color: rgb(var(--accent-color));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.noteChipRemove:hover {
+  background: rgb(var(--color-danger));
+  color: var(--text-white);
+}
+
+.notesEmptyHint {
+  font-size: 0.82rem;
+  color: rgba(var(--accent-color), 0.5);
+}
+
+.noteAddRow {
+  display: flex;
+  gap: 8px;
+}
+
+.noteAddRow input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: var(--button-border-radius);
+  border: 1px solid rgba(var(--accent-color), 0.16);
+  background: rgb(var(--main-color));
+  color: rgb(var(--accent-color));
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.noteAddRow input:focus {
+  border-color: rgb(var(--secondary-color));
+}
+
+.btnDrawerGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: var(--button-border-radius);
+  border: 1px solid rgba(var(--secondary-color), 0.35);
+  background: rgba(var(--secondary-color), 0.08);
+  color: rgb(var(--secondary-color));
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btnDrawerGhost:hover {
+  background: rgb(var(--secondary-color));
+  color: var(--text-white);
+}
+
+.btnAddSensory {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(var(--secondary-color), 0.35);
+  background: rgba(var(--secondary-color), 0.1);
+  color: rgb(var(--secondary-color));
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btnAddSensory:hover {
+  background: rgb(var(--secondary-color));
+  color: var(--text-white);
+}
+
+.sensoryEditorList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sensoryEditorRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgb(var(--main-color));
+  border: 1px solid rgba(var(--accent-color), 0.08);
+}
+
+.sensoryOrderBtns {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.btnOrderStep {
+  width: 24px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid rgba(var(--accent-color), 0.14);
+  background: var(--text-white);
+  color: rgb(var(--accent-color));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.btnOrderStep:hover:not(:disabled) {
+  border-color: rgb(var(--secondary-color));
+  color: rgb(var(--secondary-color));
+}
+
+.btnOrderStep:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.sensoryRowMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sensoryRowTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sensoryLabelInput {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(var(--accent-color), 0.15);
+  background: var(--text-white);
+  color: rgb(var(--accent-color));
+  font-size: 0.88rem;
+  font-weight: 600;
+  outline: none;
+}
+
+.sensoryLabelInput:focus {
+  border-color: rgb(var(--secondary-color));
+}
+
+.sensoryPercentBox {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--text-white);
+  border: 1px solid rgba(var(--accent-color), 0.15);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: rgb(var(--secondary-color));
+}
+
+.sensoryPercentInput {
+  width: 44px;
+  border: none;
+  background: transparent;
+  color: rgb(var(--accent-color));
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: right;
+  outline: none;
+}
+
+.sensoryRangeSlider {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(
+    to right,
+    rgb(var(--secondary-color)) 0%,
+    rgb(var(--secondary-color)) var(--range-progress, 50%),
+    rgba(var(--accent-color), 0.12) var(--range-progress, 50%),
+    rgba(var(--accent-color), 0.12) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.sensoryRangeSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(var(--secondary-color));
+  border: 2px solid var(--text-white);
+  box-shadow: 0 2px 6px rgba(var(--accent-color), 0.25);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.sensoryRangeSlider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.sensoryRangeSlider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(var(--secondary-color));
+  border: 2px solid var(--text-white);
+  box-shadow: 0 2px 6px rgba(var(--accent-color), 0.25);
+  cursor: pointer;
+}
+
+.btnRemoveSensory {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(var(--accent-color), 0.12);
+  background: var(--text-white);
+  color: rgba(var(--accent-color), 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btnRemoveSensory:hover {
+  border-color: rgba(var(--color-danger), 0.35);
+  background: rgba(var(--color-danger), 0.08);
+  color: rgb(var(--color-danger));
+}
+
+.sensoryEmptyState {
+  padding: 18px;
+  border-radius: 10px;
+  border: 1px dashed rgba(var(--accent-color), 0.2);
+  text-align: center;
+  font-size: 0.84rem;
+  color: rgba(var(--accent-color), 0.55);
+}
+
+.sensoryLivePreview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.sensoryPreviewHeader {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(var(--secondary-color));
+}
+
+.sensoryPreviewCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(var(--accent-color), 0.025);
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--accent-color), 0.08);
+}
+
+.sensoryPreviewTitle {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgb(var(--accent-color));
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sensoryPreviewBarRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sensoryPreviewLabel {
+  width: 112px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(var(--accent-color), 0.85);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sensoryPreviewTrack {
+  flex: 1;
+  height: 7px;
+  background: rgba(var(--accent-color), 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sensoryPreviewFill {
+  height: 100%;
+  background: linear-gradient(90deg, rgba(var(--secondary-color), 0.7), rgb(var(--secondary-color)));
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.sensoryPreviewPercent {
+  width: 38px;
+  text-align: right;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgb(var(--secondary-color));
+}
+
+.drawerFooter {
+  padding: 18px 28px;
+  background: var(--text-white);
+  border-top: 1px solid rgba(var(--accent-color), 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.drawerErrorBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(var(--color-danger), 0.1);
+  border: 1px solid rgba(var(--color-danger), 0.25);
+  color: rgb(var(--color-danger));
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.drawerFooterActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btnDrawerCancel {
+  padding: 11px 20px;
+  border-radius: var(--button-border-radius);
+  border: 1px solid rgba(var(--accent-color), 0.2);
+  background: transparent;
+  color: rgb(var(--accent-color));
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btnDrawerCancel:hover:not(:disabled) {
+  border-color: rgb(var(--accent-color));
+}
+
+.btnDrawerSave {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: var(--button-border-radius);
+  border: none;
+  background: rgb(var(--secondary-color));
+  color: var(--text-white);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.btnDrawerSave:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.btnDrawerSave:disabled,
+.btnDrawerCancel:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media screen and (max-width: 640px) {
+  .drawerHeader,
+  .drawerBody,
+  .drawerFooter {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .drawerGridTwo {
+    grid-template-columns: 1fr;
+  }
+
+  .sensoryRowTop {
+    flex-wrap: wrap;
+  }
+
+  .sensoryPreviewLabel {
+    width: 86px;
+  }
+}
