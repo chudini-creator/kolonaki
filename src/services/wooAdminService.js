@@ -1,3 +1,9 @@
+import {
+  KOLONAKI_META_KEY,
+  sanitizeSensoryProfile,
+  sanitizeTastingNotes
+} from "../data/productsCatalog";
+
 const WP_API_BASE = "https://admin.kolonaki.pl/wp-json/wc/v3";
 
 export const getAuthHeaders = (consumerKey, consumerSecret) => {
@@ -60,6 +66,66 @@ export async function updateWooProductStock(productId, stockQuantity, keys) {
     body: JSON.stringify(bodyPayload),
   });
   if (!res.ok) throw new Error("Błąd aktualizacji stanu magazynowego");
+  return res.json();
+}
+
+export async function updateWooProduct(productId, formData, existingMetaData, keys) {
+  const normalizedPrice = String(formData.regular_price ?? "").replace(",", ".").trim();
+  const parsedPrice = parseFloat(normalizedPrice);
+  if (Number.isNaN(parsedPrice) || parsedPrice < 0) {
+    throw new Error("Niepoprawna cena brutto");
+  }
+
+  const parsedStock =
+    formData.stock_quantity === "" || formData.stock_quantity === null || formData.stock_quantity === undefined
+      ? null
+      : parseInt(formData.stock_quantity, 10);
+
+  const stockPayload =
+    parsedStock === null || Number.isNaN(parsedStock)
+      ? { manage_stock: false, stock_status: "instock" }
+      : {
+          manage_stock: true,
+          stock_quantity: Math.max(0, parsedStock),
+          stock_status: Math.max(0, parsedStock) > 0 ? "instock" : "outofstock"
+        };
+
+  const cleanMetaPayload = {
+    name: String(formData.name || "").trim(),
+    variety: String(formData.variety || "").trim(),
+    tagline: String(formData.tagline || "").trim(),
+    description: String(formData.description || "").trim(),
+    volume: String(formData.volume || "").trim(),
+    acidity: String(formData.acidity || "").trim(),
+    harvest: String(formData.harvest || "").trim(),
+    origin: String(formData.origin || "").trim(),
+    tastingNotes: sanitizeTastingNotes(formData.tastingNotes) || [],
+    sensoryProfile: sanitizeSensoryProfile(formData.sensoryProfile) || []
+  };
+
+  const existingEntry = Array.isArray(existingMetaData)
+    ? existingMetaData.find((entry) => entry?.key === KOLONAKI_META_KEY)
+    : null;
+
+  const metaEntry = existingEntry?.id
+    ? { id: existingEntry.id, key: KOLONAKI_META_KEY, value: JSON.stringify(cleanMetaPayload) }
+    : { key: KOLONAKI_META_KEY, value: JSON.stringify(cleanMetaPayload) };
+
+  const bodyPayload = {
+    name: cleanMetaPayload.name,
+    regular_price: parsedPrice.toFixed(2),
+    description: cleanMetaPayload.description,
+    short_description: cleanMetaPayload.tagline,
+    ...stockPayload,
+    meta_data: [metaEntry]
+  };
+
+  const res = await fetch(`${WP_API_BASE}/products/${productId}`, {
+    method: "PUT",
+    headers: getAuthHeaders(keys.consumerKey, keys.consumerSecret),
+    body: JSON.stringify(bodyPayload),
+  });
+  if (!res.ok) throw new Error("Błąd zapisu danych produktu w WooCommerce");
   return res.json();
 }
 
