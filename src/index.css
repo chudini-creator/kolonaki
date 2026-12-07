@@ -2,6 +2,8 @@
   --secondary-color: 42, 142, 172; 
   --main-color: 255, 255, 235;
   --accent-color: 15, 23, 42;
+  --color-success: 22, 163, 74;
+  --color-danger: 220, 38, 38;
   --text-white: #ffffff;
   --background: rgb(255,255,235);
   --color-header-border: rgba(255, 255, 255, 0.1);
