@@ -101,19 +101,25 @@ function Admin() {
   };
 
   const handleSavePrice = async (productId) => {
-    if (!tempPrice) return;
+    const normalized = String(tempPrice).replace(",", ".").trim();
+    const numericPrice = parseFloat(normalized);
+    if (Number.isNaN(numericPrice) || numericPrice < 0) {
+      alert("Podaj poprawną cenę brutto.");
+      return;
+    }
     try {
-      await updateWooProductPrice(productId, tempPrice, keys);
+      const updated = await updateWooProductPrice(productId, numericPrice.toFixed(2), keys);
+      const savedPrice = updated?.price || updated?.regular_price || numericPrice.toFixed(2);
       setProducts((prev) =>
         prev.map((p) =>
           p.id === productId
-            ? { ...p, price: tempPrice, regular_price: tempPrice }
+            ? { ...p, price: savedPrice, regular_price: updated?.regular_price || savedPrice }
             : p
         )
       );
       setEditingPriceId(null);
     } catch {
-      alert("Nie udało się zaktualizować ceny.");
+      alert("Nie udało się zaktualizować ceny brutto.");
     }
   };
 
@@ -255,7 +261,7 @@ function Admin() {
             <TrendingUp size={22} />
           </div>
           <div>
-            <span className="kpiLabel">Przychód łączny</span>
+            <span className="kpiLabel">Przychód łączny (brutto)</span>
             <h3 className="kpiVal">{totalRevenue.toFixed(2).replace(".", ",")} zł</h3>
           </div>
         </div>
@@ -321,7 +327,7 @@ function Admin() {
                     <th>Klient & Kontakt</th>
                     <th>Dostawa / Paczkomat</th>
                     <th>Produkty</th>
-                    <th>Wartość</th>
+                    <th>Wartość brutto</th>
                     <th>Status</th>
                   </tr>
                 </thead>
@@ -380,7 +386,10 @@ function Admin() {
                           </div>
                         </td>
                         <td className="orderTotalCell">
-                          <strong>{parseFloat(order.total).toFixed(2).replace(".", ",")} zł</strong>
+                          <div className="priceCellStack">
+                            <strong>{parseFloat(order.total).toFixed(2).replace(".", ",")} zł</strong>
+                            <span className="priceVatLabel">brutto (z VAT)</span>
+                          </div>
                         </td>
                         <td>
                           <select
@@ -413,7 +422,7 @@ function Admin() {
         {activeTab === "products" && (
           <div className="bentoCard tabContentCard">
             <div className="tableControls">
-              <h3>Zarządzanie Cennikiem & Asortymentem</h3>
+              <h3>Zarządzanie Cennikiem (brutto) & Asortymentem</h3>
               <button onClick={() => setIsAddModalOpen(true)} className="btnAddProduct">
                 <Plus size={16} />
                 <span>Dodaj nowy produkt</span>
@@ -425,7 +434,7 @@ function Admin() {
                 <thead>
                   <tr>
                     <th>Produkt</th>
-                    <th>Aktualna cena</th>
+                    <th>Cena brutto (z VAT)</th>
                     <th>Stan magazynowy</th>
                     <th>Akcja</th>
                   </tr>
@@ -460,18 +469,22 @@ function Admin() {
                             <div className="priceEditRow">
                               <input
                                 type="number"
+                                min="0"
                                 step="0.01"
                                 className="priceInput"
                                 value={tempPrice}
                                 onChange={(e) => setTempPrice(e.target.value)}
                                 autoFocus
                               />
-                              <span className="unitLabel">zł</span>
+                              <span className="unitLabel">zł brutto</span>
                             </div>
                           ) : (
-                            <strong className="productDisplayPrice">
-                              {parseFloat(product.price || 0).toFixed(2).replace(".", ",")} zł
-                            </strong>
+                            <div className="priceCellStack">
+                              <strong className="productDisplayPrice">
+                                {parseFloat(product.price || 0).toFixed(2).replace(".", ",")} zł
+                              </strong>
+                              <span className="priceVatLabel">brutto (z VAT)</span>
+                            </div>
                           )}
                         </td>
                         <td>
@@ -542,10 +555,10 @@ function Admin() {
                                     setEditingStockId(null);
                                   }}
                                   className="btnEditPrice"
-                                  title="Zmień cenę"
+                                  title="Zmień cenę brutto"
                                 >
                                   <Edit2 size={13} />
-                                  <span>Cena</span>
+                                  <span>Cena brutto</span>
                                 </button>
                                 <button
                                   onClick={() => {
@@ -598,7 +611,7 @@ function Admin() {
                 />
               </div>
               <div className="authFormGroup">
-                <label>Cena brutto (zł):</label>
+                <label>Cena brutto (zł, z VAT):</label>
                 <input
                   type="number"
                   step="0.01"

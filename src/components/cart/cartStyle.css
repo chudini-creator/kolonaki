@@ -74,9 +74,19 @@
 }
 
 .cartBarPrice {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
   font-size: 1.05rem;
   font-weight: 800;
   color: var(--text-white);
+}
+
+.cartBarVat {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--text-white);
+  opacity: 0.65;
 }
 
 .cartBarOpenBtn {
@@ -293,6 +303,12 @@
 .cartItemUnitPrice {
   font-size: 0.82rem;
   color: rgba(var(--accent-color), 0.55);
+}
+
+.cartItemVat {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(var(--accent-color), 0.52);
 }
 
 .cartItemActions {

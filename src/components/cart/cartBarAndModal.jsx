@@ -223,7 +223,10 @@ function CartBarAndModal() {
             </div>
             <div className="cartBarText">
               <span className="cartBarTitle">Koszyk ({totalItems})</span>
-              <span className="cartBarPrice">{fmt(totalPrice)}</span>
+              <span className="cartBarPrice">
+                {fmt(totalPrice)}
+                <span className="cartBarVat">brutto (z VAT)</span>
+              </span>
             </div>
           </div>
           <button type="button" className="cartBarOpenBtn" onClick={() => setIsCartOpen(true)}>
@@ -276,7 +279,10 @@ function CartBarAndModal() {
                           <div className="cartItemDetails">
                             <span className="cartItemVariety">{product.variety}</span>
                             <h4 className="cartItemName">{product.name}</h4>
-                            <span className="cartItemUnitPrice">{product.priceFormatted || fmt(rawPrice)}</span>
+                            <span className="cartItemUnitPrice">
+                              {product.priceFormatted || fmt(rawPrice)}
+                              <span className="cartItemVat"> brutto (z VAT)</span>
+                            </span>
                           </div>
                           <div className="cartItemActions">
                             <div className="cartItemQtyPicker">
@@ -484,15 +490,15 @@ function CartBarAndModal() {
               <div className="cartModalFooter">
                 <div className="cartSummaryRows">
                   <div className="summaryRow">
-                    <span>Wartość produktów:</span>
+                    <span>Wartość produktów (brutto):</span>
                     <span>{fmt(productsTotal)}</span>
                   </div>
                   <div className="summaryRow">
-                    <span>Dostawa:</span>
+                    <span>Dostawa (brutto):</span>
                     <span>{fmt(shippingCost)}</span>
                   </div>
                   <div className="summaryRow totalRow">
-                    <span>Razem brutto:</span>
+                    <span>Razem brutto (z VAT):</span>
                     <span className="totalPriceVal">{fmt(totalPrice)}</span>
                   </div>
                 </div>

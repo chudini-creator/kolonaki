@@ -332,11 +332,25 @@
   justify-content: space-between;
 }
 
+.priceAmountGroup {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .productPrice {
   font-size: 1.85rem;
   font-weight: 800;
   color: rgb(var(--accent-color));
   letter-spacing: -0.02em;
+}
+
+.priceVatNote {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(var(--accent-color), 0.58);
+  letter-spacing: 0.01em;
 }
 
 .unitPrice {

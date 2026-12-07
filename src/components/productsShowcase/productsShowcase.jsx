@@ -417,7 +417,12 @@ function ProductsShowcase() {
 
           <div className="productPurchaseBlock">
             <div className="priceWrapper">
-              <span className="productPrice">{product.priceFormatted}</span>
+              <div className="priceAmountGroup">
+                <span className="productPrice">{product.priceFormatted}</span>
+                {product.price > 0 && (
+                  <span className="priceVatNote">brutto (z VAT)</span>
+                )}
+              </div>
             </div>
 
             <div className="cartActionRow">

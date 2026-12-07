@@ -474,6 +474,26 @@
   gap: 6px;
 }
 
+.priceCellStack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.priceVatLabel {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(var(--accent-color), 0.55);
+  white-space: nowrap;
+}
+
+.unitLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(var(--accent-color), 0.65);
+  white-space: nowrap;
+}
+
 .priceInput,
 .stockInput {
   width: 90px;
