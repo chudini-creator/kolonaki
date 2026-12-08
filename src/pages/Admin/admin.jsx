@@ -2,14 +2,18 @@ import React, { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import {
   Package, ShoppingCart, TrendingUp, AlertCircle, CheckCircle2,
-  Clock, Edit2, Plus, LogOut, KeyRound, RefreshCw, Search,
-  ExternalLink, Eye, ChevronRight, X, Boxes, SlidersHorizontal
+ Edit2, Plus, LogOut, KeyRound, RefreshCw, Search,
+  X, Boxes, SlidersHorizontal,
+  Bell, Mail, Trash2
 } from "lucide-react";
 import {
   fetchWooOrders, updateWooOrderStatus,
   fetchWooProducts, updateWooProductPrice, updateWooProductStock,
   updateWooProduct, createWooProduct
 } from "../../services/wooAdminService";
+import {
+  fetchWaitlist, updateWaitlistStatus, deleteWaitlistEntry
+} from "../../services/waitlistService";
 import ProductEditDrawer from "../../components/admin/ProductEditDrawer";
 import "./adminStyle.css";
 
@@ -34,8 +38,11 @@ function Admin() {
 
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
+  const [waitlist, setWaitlist] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [waitlistSearch, setWaitlistSearch] = useState("");
+  const [waitlistProductFilter, setWaitlistProductFilter] = useState("all");
 
   const [editingPriceId, setEditingPriceId] = useState(null);
   const [tempPrice, setTempPrice] = useState("");
@@ -67,18 +74,21 @@ function Admin() {
     localStorage.removeItem("kolonaki_admin_keys");
     setOrders([]);
     setProducts([]);
+    setWaitlist([]);
   };
 
   const loadData = async () => {
     if (!keys) return;
     setLoading(true);
     try {
-      const [ordersData, productsData] = await Promise.all([
+      const [ordersData, productsData, waitlistData] = await Promise.all([
         fetchWooOrders(keys),
         fetchWooProducts(keys),
+        fetchWaitlist(keys).catch(() => []),
       ]);
       setOrders(ordersData);
       setProducts(productsData);
+      setWaitlist(waitlistData);
     } catch (err) {
       console.error(err);
       alert("Błąd autoryzacji. Sprawdź poprawność kluczy API.");
@@ -149,6 +159,26 @@ function Admin() {
     }
   };
 
+  const handleWaitlistStatusChange = async (entryId, nextStatus) => {
+    try {
+      await updateWaitlistStatus(entryId, nextStatus, keys);
+      setWaitlist((prev) =>
+        prev.map((item) => (item.id === entryId ? { ...item, status: nextStatus } : item))
+      );
+    } catch {
+      alert("Nie udało się zaktualizować statusu na liście oczekujących.");
+    }
+  };
+
+  const handleDeleteWaitlistEntry = async (entryId) => {
+    try {
+      await deleteWaitlistEntry(entryId, keys);
+      setWaitlist((prev) => prev.filter((item) => item.id !== entryId));
+    } catch {
+      alert("Nie udało się usunąć wpisu z listy oczekujących.");
+    }
+  };
+
   const handleSaveProductDetails = async (product, formData) => {
     const updated = await updateWooProduct(product.id, formData, product.meta_data, keys);
     setProducts((prev) =>
@@ -193,6 +223,26 @@ function Admin() {
     const q = searchQuery.toLowerCase();
     const customer = `${o.billing?.first_name} ${o.billing?.last_name}`.toLowerCase();
     return o.id.toString().includes(q) || customer.includes(q) || o.billing?.phone?.includes(q);
+  });
+
+  const waitingCount = waitlist.filter((entry) => entry.status === "waiting").length;
+
+  const waitlistProductOptions = Array.from(
+    new Set(waitlist.map((entry) => entry.productName).filter(Boolean))
+  );
+
+  const filteredWaitlist = waitlist.filter((entry) => {
+    const matchesProduct =
+      waitlistProductFilter === "all" || entry.productName === waitlistProductFilter;
+    const q = waitlistSearch.trim().toLowerCase();
+    if (!q) return matchesProduct;
+    const fullName = `${entry.firstName} ${entry.lastName}`.toLowerCase();
+    return (
+      matchesProduct &&
+      (fullName.includes(q) ||
+        entry.email.toLowerCase().includes(q) ||
+        entry.productName.toLowerCase().includes(q))
+    );
   });
 
   if (!keys) {
@@ -317,6 +367,13 @@ function Admin() {
           >
             <ShoppingCart size={18} />
             <span>Produkty & Ceny ({products.length})</span>
+          </button>
+          <button
+            className={`tabNavBtn ${activeTab === "waitlist" ? "active" : ""}`}
+            onClick={() => setActiveTab("waitlist")}
+          >
+            <Bell size={18} />
+            <span>Lista oczekujących ({waitingCount})</span>
           </button>
         </div>
 
@@ -616,6 +673,129 @@ function Admin() {
                       </tr>
                     );
                   })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "waitlist" && (
+          <div className="bentoCard tabContentCard">
+            <div className="tableControls waitlistControls">
+              <div className="searchBarWrap">
+                <Search size={16} />
+                <input
+                  type="text"
+                  placeholder="Szukaj po imieniu, nazwisku, e-mailu lub produkcie..."
+                  value={waitlistSearch}
+                  onChange={(e) => setWaitlistSearch(e.target.value)}
+                />
+              </div>
+              <select
+                className="waitlistFilterSelect"
+                value={waitlistProductFilter}
+                onChange={(e) => setWaitlistProductFilter(e.target.value)}
+                aria-label="Filtruj po produkcie"
+              >
+                <option value="all">Wszystkie produkty ({waitlist.length})</option>
+                {waitlistProductOptions.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="tableResponsiveWrap">
+              <table className="adminTable">
+                <thead>
+                  <tr>
+                    <th>Klient</th>
+                    <th>E-mail</th>
+                    <th>Produkt</th>
+                    <th>Data zapisu</th>
+                    <th>Status</th>
+                    <th>Akcja</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredWaitlist.map((entry) => {
+                    const isWaiting = entry.status === "waiting";
+                    const mailSubject = encodeURIComponent(
+                      `${entry.productName} ponownie dostępna w Kolonaki`
+                    );
+                    const mailBody = encodeURIComponent(
+                      `Dzień dobry ${entry.firstName},\n\nProdukt ${entry.productName}, na który czekałeś/aś, wrócił właśnie do sprzedaży w naszym sklepie: https://kolonaki.pl/sklep\n\nPozdrawiamy,\nZespół Kolonaki`
+                    );
+
+                    return (
+                      <tr key={entry.id}>
+                        <td>
+                          <div className="customerCell">
+                            <span className="customerName">
+                              {entry.firstName} {entry.lastName}
+                            </span>
+                          </div>
+                        </td>
+                        <td>
+                          <a
+                            href={`mailto:${entry.email}?subject=${mailSubject}&body=${mailBody}`}
+                            className="waitlistEmailLink"
+                            title="Wyślij wiadomość e-mail"
+                          >
+                            <Mail size={14} />
+                            <span>{entry.email}</span>
+                          </a>
+                        </td>
+                        <td>
+                          <div className="waitlistProductCell">
+                            <strong>{entry.productName}</strong>
+                            <span className="productSlug">Ilość: {entry.quantity || 1} szt.</span>
+                          </div>
+                        </td>
+                        <td>
+                          <span className="orderDate">
+                            {new Date(entry.createdAt).toLocaleString("pl-PL", {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit"
+                            })}
+                          </span>
+                        </td>
+                        <td>
+                          <select
+                            value={entry.status}
+                            onChange={(e) => handleWaitlistStatusChange(entry.id, e.target.value)}
+                            className={`statusSelect ${isWaiting ? "badgeWarning" : "badgeSuccess"}`}
+                          >
+                            <option value="waiting">Oczekuje</option>
+                            <option value="notified">Powiadomiono</option>
+                          </select>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteWaitlistEntry(entry.id)}
+                            className="btnDeleteWaitlist"
+                            title="Usuń z listy oczekujących"
+                            aria-label={`Usuń wpis ${entry.firstName} ${entry.lastName}`}
+                          >
+                            <Trash2 size={14} />
+                            <span>Usuń</span>
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {filteredWaitlist.length === 0 && (
+                    <tr>
+                      <td colSpan="6" className="tableEmptyState">
+                        Brak zgłoszeń na liście oczekujących.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>

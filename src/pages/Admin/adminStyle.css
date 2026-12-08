@@ -612,6 +612,73 @@
   font-weight: 600;
 }
 
+.waitlistControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.waitlistFilterSelect {
+  padding: 10px 14px;
+  border-radius: var(--button-border-radius);
+  border: 1px solid rgba(var(--accent-color), 0.15);
+  background: rgb(var(--main-color));
+  color: rgb(var(--accent-color));
+  font-size: 0.86rem;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.waitlistFilterSelect:focus {
+  border-color: rgb(var(--secondary-color));
+}
+
+.waitlistEmailLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgb(var(--secondary-color));
+  font-weight: 600;
+  font-size: 0.86rem;
+  transition: opacity 0.2s ease;
+}
+
+.waitlistEmailLink:hover {
+  opacity: 0.78;
+  text-decoration: underline;
+}
+
+.waitlistProductCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.btnDeleteWaitlist {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(var(--color-danger), 0.25);
+  background: rgba(var(--color-danger), 0.08);
+  color: rgb(var(--color-danger));
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btnDeleteWaitlist:hover {
+  background: rgb(var(--color-danger));
+  border-color: rgb(var(--color-danger));
+  color: var(--text-white);
+}
+
 .btnEditPrice,
 .btnEditStock {
   display: inline-flex;

@@ -1,0 +1,7 @@
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+<Files "kolonaki-waitlist.json">
+  Require all denied
+</Files>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ShoppingBag, Check, Plus, Minus, X, Bell, CalendarClock } from "lucide-react";
+import { ShoppingBag, Check, Plus, Minus } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import {
   WP_GRAPHQL_URL,
@@ -7,6 +7,7 @@ import {
   SHOP_SECTIONS,
   mergeStorefrontProduct
 } from "../../data/productsCatalog";
+import WaitlistModal from "./WaitlistModal";
 import "./productsShowcaseStyle.css";
 
 function ProductsShowcase() {
@@ -75,21 +76,30 @@ function ProductsShowcase() {
   }, []);
 
   const [stockMessages, setStockMessages] = useState({});
-  const [isNoticeOpen, setIsNoticeOpen] = useState(false);
-  const [selectedNoticeProduct, setSelectedNoticeProduct] = useState(null);
-  const [notifyEmail, setNotifyEmail] = useState("");
-  const [notifySuccess, setNotifySuccess] = useState(false);
-  const [isNotifying, setIsNotifying] = useState(false);
+  const [waitlistProduct, setWaitlistProduct] = useState(null);
+
+  const isProductOutOfStock = (product) => {
+    const isManaged = product.manageStock || product.manage_stock;
+    return (
+      product.stockStatus === "OUT_OF_STOCK" ||
+      product.stock_status === "outofstock" ||
+      (isManaged && (product.stockQuantity ?? 0) <= 0)
+    );
+  };
 
   const handleQuantityChange = (product, delta) => {
+    const isOutOfStock = isProductOutOfStock(product);
     const isManaged = product.manageStock || product.manage_stock;
-    const maxStock = isManaged && product.stockQuantity !== null ? product.stockQuantity : 20;
+    const maxStock =
+      !isOutOfStock && isManaged && product.stockQuantity !== null
+        ? product.stockQuantity
+        : 20;
 
     setQuantities((prev) => {
       const current = prev[product.id] || 1;
       const next = current + delta;
       if (next < 1) return prev;
-      if (isManaged && next > maxStock) {
+      if (!isOutOfStock && isManaged && next > maxStock) {
         setStockMessages((m) => ({
           ...m,
           [product.id]: `Dostępna maksymalna ilość: ${maxStock} szt.`
@@ -106,58 +116,9 @@ function ProductsShowcase() {
     });
   };
 
-  const handleOpenNotice = (product) => {
-    setSelectedNoticeProduct(product);
-    setIsNoticeOpen(true);
-    setNotifySuccess(false);
-  };
-
-  const handleCloseNotice = () => {
-    setIsNoticeOpen(false);
-  };
-
-  const handleNotifySubmit = async (e) => {
-    e.preventDefault();
-    if (!notifyEmail) return;
-
-    setIsNotifying(true);
-    try {
-      await fetch("https://formspree.io/f/mbgjogwe", {
-        method: "POST",
-        headers: {
-          "Accept": "application/json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          "Temat": "Zapis na powiadomienie o nowych zbiorach",
-          "Email": notifyEmail,
-          "Produkt": selectedNoticeProduct?.name || "Wszystkie zbiory"
-        })
-      });
-      setNotifySuccess(true);
-      setNotifyEmail("");
-    } catch {
-      setNotifySuccess(true);
-    } finally {
-      setIsNotifying(false);
-    }
-  };
-
   const handleAddToCart = (product) => {
-    const isManaged = product.manageStock || product.manage_stock;
-    const isOutOfStock =
-      product.stockStatus === "OUT_OF_STOCK" ||
-      product.stock_status === "outofstock" ||
-      (isManaged && (product.stockQuantity ?? 0) <= 0);
-
-    if (isOutOfStock) {
-      setStockMessages((m) => ({
-        ...m,
-        [product.id]: "Produkt chwilowo wyprzedany."
-      }));
-      setTimeout(() => {
-        setStockMessages((m) => ({ ...m, [product.id]: null }));
-      }, 3500);
+    if (isProductOutOfStock(product)) {
+      setWaitlistProduct(product);
       return;
     }
 
@@ -165,6 +126,10 @@ function ProductsShowcase() {
     const result = addToCart(product, qtyToAdd);
 
     if (!result.success) {
+      if (result.reason === "out_of_stock") {
+        setWaitlistProduct(product);
+        return;
+      }
       setStockMessages((m) => ({
         ...m,
         [product.id]: result.message || "Brak wystarczającej ilości na stanie."
@@ -182,17 +147,12 @@ function ProductsShowcase() {
   };
 
   const renderProductCard = (product) => {
-    const isManaged = product.manageStock || product.manage_stock;
-    const isOutOfStock =
-      product.stockStatus === "OUT_OF_STOCK" ||
-      product.stock_status === "outofstock" ||
-      (isManaged && (product.stockQuantity ?? 0) <= 0);
     const stockMsg = stockMessages[product.id];
     const currentQty = quantities[product.id] || 1;
     const isJustAdded = addedAnimation[product.id];
 
     return (
-      <article key={product.id} className={`productCard ${isOutOfStock ? "productCardOutOfStock" : ""}`}>
+      <article key={product.id} className="productCard">
         <div className="productImageWrapper">
           <div className="productImageGlow" />
           <img
@@ -281,21 +241,20 @@ function ProductsShowcase() {
             </div>
 
             <div className="cartActionRow">
-              <div className={`quantitySelector ${isOutOfStock ? "disabled" : ""}`} aria-label="Wybór ilości">
+              <div className="quantitySelector" aria-label="Wybór ilości">
                 <button
                   type="button"
                   className="qtyBtn"
                   onClick={() => handleQuantityChange(product, -1)}
-                  disabled={isOutOfStock || currentQty <= 1}
+                  disabled={currentQty <= 1}
                 >
                   <Minus size={14} />
                 </button>
-                <span className="qtyValue">{isOutOfStock ? 0 : currentQty}</span>
+                <span className="qtyValue">{currentQty}</span>
                 <button
                   type="button"
                   className="qtyBtn"
                   onClick={() => handleQuantityChange(product, 1)}
-                  disabled={isOutOfStock}
                 >
                   <Plus size={14} />
                 </button>
@@ -303,13 +262,10 @@ function ProductsShowcase() {
 
               <button
                 type="button"
-                className={`addToCartBtn ${isOutOfStock ? "outOfStockBtn" : isJustAdded ? "added" : ""}`}
+                className={`addToCartBtn ${isJustAdded ? "added" : ""}`}
                 onClick={() => handleAddToCart(product)}
-                disabled={isOutOfStock}
               >
-                {isOutOfStock ? (
-                  <span>Brak w magazynie</span>
-                ) : isJustAdded ? (
+                {isJustAdded ? (
                   <>
                     <Check size={18} />
                     <span>Dodano ({currentQty})!</span>
@@ -378,44 +334,12 @@ function ProductsShowcase() {
         )}
       </div>
 
-      {isNoticeOpen && (
-        <div className="noticeModalOverlay" onClick={handleCloseNotice} role="dialog" aria-modal="true">
-          <div className="noticeModalCard" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="noticeCloseBtn"
-              onClick={handleCloseNotice}
-              aria-label="Zamknij powiadomienie"
-            >
-              <X size={20} />
-            </button>
-
-            <div className="noticeHeaderWrap">
-              <div className="noticeIconBadge">
-                <CalendarClock size={24} />
-              </div>
-              <span className="noticeKicker">Sezon Zbiorów 2026</span>
-              <h3 className="noticeTitle">Oczekujemy na świeże tłoczenie</h3>
-            </div>
-
-            <p className="noticeText">
-              Sklep jest obecnie nieczynny ze względu na wyprzedanie zapasów poprzedniego rocznika.
-              Planowane otwarcie sprzedaży nowej, świeżej oliwy z pierwszego tłoczenia nastąpi na przełomie:
-            </p>
-
-            <div className="noticeDateHighlight">
-              <span>Październik – Listopad 2026</span>
-            </div>
-            
-            <button
-              type="button"
-              className="noticeDismissBtn"
-              onClick={handleCloseNotice}
-            >
-              Rozumiem, przeglądaj dalej
-            </button>
-          </div>
-        </div>
+      {waitlistProduct && (
+        <WaitlistModal
+          product={waitlistProduct}
+          requestedQuantity={quantities[waitlistProduct.id] || 1}
+          onClose={() => setWaitlistProduct(null)}
+        />
       )}
     </section>
   );
