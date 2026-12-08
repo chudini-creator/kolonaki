@@ -48,6 +48,33 @@
   transform: scale(1);
 }
 
+.chRightBottle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle at center,
+    rgba(var(--secondary-color), 0.12) 0%,
+    rgb(var(--main-color)) 72%
+  );
+  padding: 40px;
+}
+
+.chRightBottle .chRightImg {
+  width: auto;
+  height: auto;
+  max-height: 58vh;
+  max-width: 68%;
+  margin-top: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 40px rgba(var(--accent-color), 0.18));
+  transform: scale(1.04);
+}
+
+.chActive .chRightBottle .chRightImg {
+  transform: scale(1);
+}
+
 .chBigNumber {
   position: absolute;
   left: -0.04em;
@@ -249,31 +276,32 @@
 }
 
 @media screen and (max-width: 700px) {
+  .chWrapper {
+    height: auto !important;
+  }
+
   .chSection {
+    position: static;
+    height: auto;
+    min-height: auto;
     flex-direction: column;
+    overflow: visible;
+    box-shadow: none !important;
   }
 
   .chLeft {
     width: 100%;
-    flex: 1;
+    flex: none;
+    overflow: hidden;
   }
 
-  .chRight {
-    display: none;
-  }
-}
-
-@media screen and (max-width: 580px) {
-  .chSection {
-    position: static;
-    height: auto;
-    min-height: 100svh;
-    box-shadow: none !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  .chContent {
+    padding: 56px 24px 36px;
+    overflow-y: visible;
   }
 
-  .chWrapper {
-    height: auto !important;
+  .chSection:first-child .chContent {
+    padding-top: 108px;
   }
 
   .chEyebrow,
@@ -286,17 +314,54 @@
     transition: none !important;
   }
 
-  .chContent {
-    padding: 64px 24px 32px;
-  }
-
   .chBottom {
-    padding: 16px 24px 32px;
-    flex-wrap: wrap;
-    gap: 12px;
+    display: none;
   }
 
   .chBigNumber {
-    font-size: 55vw;
+    font-size: 48vw;
+    top: 44%;
+  }
+
+  .chRight {
+    display: block;
+    width: 100%;
+    flex: none;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: rgb(var(--accent-color));
+  }
+
+  .chRightImg {
+    width: 100%;
+    height: 100%;
+    margin-top: 0;
+    object-fit: cover;
+    object-position: center;
+    filter: brightness(0.94) contrast(1.03);
+    transform: none !important;
+    transition: none;
+  }
+
+  .chRight.chRightBottle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: auto;
+    padding: 24px 24px 52px;
+    background: radial-gradient(
+      circle at center,
+      rgba(var(--secondary-color), 0.12) 0%,
+      rgb(var(--main-color)) 72%
+    );
+  }
+
+  .chRight.chRightBottle .chRightImg {
+    width: auto;
+    height: auto;
+    max-height: 240px;
+    max-width: 62%;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 28px rgba(var(--accent-color), 0.16));
   }
 }

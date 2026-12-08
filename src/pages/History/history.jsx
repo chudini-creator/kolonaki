@@ -60,6 +60,7 @@ const CHAPTERS = [
     ],
     motto: "Od drzewa do butelki — z troską o każdy szczegół.",
     image: "/img/Produkty/Koroneiko.webp",
+    isBottle: true,
   },
 ];
 
@@ -162,13 +163,13 @@ function History() {
                 </div>
               </div>
 
-              <div className="chRight">
+              <div className={`chRight ${chapter.isBottle ? "chRightBottle" : ""}`}>
                 <img
                   src={chapter.image}
-                  alt=""
+                  alt={chapter.isBottle ? chapter.title : ""}
                   className="chRightImg"
                   loading="lazy"
-                  aria-hidden="true"
+                  aria-hidden={!chapter.isBottle}
                 />
               </div>
             </section>
